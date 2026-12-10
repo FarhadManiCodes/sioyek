@@ -20,13 +20,13 @@ Grouped by concern. Exact commit list: `git log --oneline upstream/development..
 | `e14066f9` | Don't force `LINUX_STANDARD_PATHS` (keep portable layout) | `CMakeLists.txt` | Medium |
 | `fe4ee634` | Link bundled mupdf on Linux. **Mostly superseded by upstream `ae5fae0d`** (merged 2026-11-16): upstream now supplies `-L mupdf/build/release`, `mupdf-third`, `mupdf-threads` and the `SIOYEK_HARFBUZZ_LIBS` helper. Only `-lfreetype` remains ours. | `CMakeLists.txt` | Medium |
 | `ce3e3f9e`, `551f5ae5` | Strip dead `.npy` + bundled `JetBrainsMono.ttf` from `resources.qrc`; use system "JetBrains Mono" font by name; `-fvisibility=hidden` + `-Wl,-O2 -Wl,--as-needed` as `target_*_options` (`551f5ae5` made them target-scoped so they actually apply) | `CMakeLists.txt`, `pdf_viewer/main.cpp`, `resources.qrc` | **High** |
-| `ec778073`, `0e08270a`, `a4e9ff3c`, … | Docs: `CLAUDE.md`, `UPDATING.md`, `PERSONAL_PATCHES.md` (+ ongoing edits) | new files | None |
+| `ec778073`, `0e08270a`, `a4e9ff3c`, … | Docs: `AGENTS.md`, `UPDATING.md`, `PERSONAL_PATCHES.md` (+ ongoing edits) | new files | None |
 | `9cdc6826` | gitignore `/build-cmake/` | `.gitignore` | None |
 
 Real conflict surfaces: **`CMakeLists.txt`**, the three TTS source files
 (`utils.h`, `utils.cpp`, `main_widget.cpp`), **`pdf_viewer/main.cpp`** (font
 line, inside `main()` which upstream edits often), and **`resources.qrc`** (our
-removals vs. upstream additions). `CLAUDE.md` / `UPDATING.md` /
+removals vs. upstream additions). `AGENTS.md` / `UPDATING.md` /
 `PERSONAL_PATCHES.md` / `.gitignore` are additive and never conflict.
 
 ## Conflict hotspots, file by file
@@ -62,7 +62,7 @@ an RHI/Vulkan backend + high-quality TTS, which will touch the very lines below.
    Check with `readelf -d build-cmake/sioyek | grep RUNPATH` → expect nothing.
    **The one rule that still holds:** never let a change that links *system*
    `libmupdf` (pkg-config / `-lmupdf` without the vendored `-L`) win — Arch's
-   `mupdf` package must stay uninstalled (see `CLAUDE.md`). Verify with
+   `mupdf` package must stay uninstalled (see `AGENTS.md`). Verify with
    `ldd build-cmake/sioyek | grep -i mupdf` → expect nothing (static link).
    (Before the 2026-11-16 merge we had our own `-L … -lmupdf -lmupdf-third
    -lmupdf-threads -lharfbuzz -lfreetype` block and had dropped `mupdf` from the
@@ -146,5 +146,5 @@ branch wherever the factory lands.
   `-DSIOYEK_NO_TTS=OFF`, drop the source guards, install `qt6-speech`, and live
   with upstream's TTS — your build still works, just larger.
 
-See `CLAUDE.md` for the full build rationale and `UPDATING.md` for the rebuild
+See `AGENTS.md` for the full build rationale and `UPDATING.md` for the rebuild
 runbook.

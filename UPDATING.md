@@ -1,6 +1,6 @@
 # Updating / Rebuilding this sioyek checkout
 
-Personal `znver4` Arch/Wayland build. Full build rationale lives in `CLAUDE.md`;
+Personal `znver4` Arch/Wayland build. Full build rationale lives in `AGENTS.md`;
 this file is just the recurring **pull → rebuild → install** runbook.
 
 ## TL;DR (routine update)
@@ -56,12 +56,24 @@ Usually **not**. MuPDF is a bundled submodule, built once. Rebuild it only if:
 - the `mupdf/` submodule pointer moved (`git submodule status` shows a new rev), or
 - `mupdf/build/release/libmupdf.a` is missing.
 
+A `git pull` / merge moves the submodule *pointer* only (`git status` shows
+`M mupdf`); the checkout has to be updated by hand, including MuPDF's own
+nested `thirdparty/` submodules.
+
 ```bash
+git submodule update --init --recursive mupdf
 cd mupdf
-make XCFLAGS="-march=znver4 -O3 -flto=auto" USE_SYSTEM_HARFBUZZ=yes \
-     USE_SYSTEM_FREETYPE=yes USE_SYSTEM_ZLIB=yes -j$(nproc)
+make clean                      # don't mix objects across MuPDF versions
+make XCFLAGS="-march=znver4 -O3 -flto=auto -pipe -fno-plt" USE_SYSTEM_HARFBUZZ=yes \
+     USE_SYSTEM_FREETYPE=yes USE_SYSTEM_ZLIB=yes HAVE_X11=no HAVE_GLUT=no -j$(nproc)
 cd ..
+cmake --build build-cmake --clean-first -j$(nproc)   # relink against the new libs
+cp mupdf/build/release/mutool ~/.local/bin/mutool    # mutool is a copy, not a link
 ```
+
+To test a new build before installing it, run it from a scratch folder that also
+holds copies of `shaders/`, `prefs.config` and `keys.config` (without them every
+page renders blank), with `HOME` pointed there so your database is untouched.
 
 ## First-time / from-scratch configure
 
