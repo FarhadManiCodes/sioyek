@@ -9,8 +9,8 @@ import shutil
 import tempfile
 import time
 
-from build import ROOT, WORK, DATA, build, diagnostics, output, power, require, verify_profiles
-from report import compare, aggregate
+from build import WORK, build, diagnostics, output, power, require, verify_profiles
+from report import compare, aggregate, summarize
 from session import TEST, preflight, session, train, verify_candidate
 
 LIVE = Path.home() / ".local/share/sioyek/sioyek"
@@ -60,6 +60,7 @@ def benchmark(books, profile):
                         geometry = geometry or run["geometry"]
                         require(run["geometry"] == geometry and run["profile"] == profile,
                                 "Display or power changed")
+                        summarize(run)
                         pair[stage] = run
                     break
                 except RuntimeError as err:
@@ -67,7 +68,9 @@ def benchmark(books, profile):
                     if attempt == 2:
                         raise
             a, b = pair["baseline"], pair["optimized"]
-            require(a["checks"] == b["checks"], f"Different outputs for {name}")
+            if a["checks"] != b["checks"]:
+                (WORK / "mismatch.json").write_text(json.dumps(pair))
+                raise RuntimeError(f"Different outputs for {name}, see mismatch.json")
             if i == 0:
                 continue
             pairs.append((a, b))
@@ -91,6 +94,10 @@ def evaluate():
         if stage == "generate":
             train(books)
             verify_profiles()
+    validate(source, books, profile)
+
+
+def validate(source, books, profile):
     verify_candidate(CANDIDATE)
     cool(profile)
     report = benchmark(books, profile)

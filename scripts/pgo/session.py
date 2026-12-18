@@ -49,7 +49,7 @@ def preflight():
                 f"Wrong edition of {name}")
         books[name] = path
     require(len(set(books.values())) == 12, "Overlapping books")
-    for tool in "gcc g++ make cmake pkg-config ldd readelf git".split():
+    for tool in "gcc g++ make cmake pkg-config ldd readelf strings git".split():
         require(shutil.which(tool), f"Missing {tool}")
     output("pkg-config", "--exists", "Qt6Test", "Qt6QuickWidgets", "Qt6Svg",
            "Qt6OpenGLWidgets", "sqlite3", "harfbuzz", "freetype2", "zlib")

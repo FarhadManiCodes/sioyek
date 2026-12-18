@@ -96,11 +96,34 @@ def diagnostics(stage):
         new = {s for s in current if not any(pattern in s for pattern in allowed)}
     else:
         new = current - warnings("baseline")
+    if stage == "optimized":
+        # GCC also compiles archive members never pulled into the executable.
+        # Only those may lack counters. Check every linked counter path first.
+        expected = profile_manifest()
+        unused = set()
+        for warning in new:
+            match = re.fullmatch(r"'(.+\.gcda)' profile count data file not found \[-Wmissing-profile\]", warning)
+            if match:
+                path = Path(match.group(1))
+                if path.is_relative_to(DATA / MU.relative_to("/")) and path not in expected:
+                    unused.add(warning)
+        print(len(unused), "unprofiled archive objects outside the training executable")
+        new -= unused
     require(not new, f"Review {stage} diagnostics: {sorted(new)[:4]}")
 
 
+def profile_manifest():
+    # GCC embeds each output filename in the instrumented executable.
+    expected = {Path(s) for s in output("strings", WORK / "generate").splitlines()
+                if s.startswith(str(DATA) + "/") and s.endswith(".gcda")}
+    actual = {file for file in DATA.rglob("*.gcda") if file.stat().st_size}
+    require(expected and actual == expected,
+            f"Missing or unexpected profiles: {len(expected ^ actual)}")
+    return expected
+
+
 def verify_profiles():
-    profiles = [file for file in DATA.rglob("*.gcda") if file.stat().st_size]
+    profiles = profile_manifest()
     for pattern in ("main_widget.cpp", "pdf_renderer.cpp", "pdf-page", "thirdparty"):
         require(any(pattern in str(file.relative_to(DATA)) for file in profiles), f"Missing {pattern} profile")
     print(len(profiles), "profile files", flush=True)

@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import build
 import run
 from report import aggregate, compare, stats
 from session import NEXT, TASKS, TEST, TRAIN
@@ -32,6 +33,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(recommend([90, 110, 90, 100, 90], same, same), "retain")
         self.assertEqual(recommend([94]*5, same, [106]*5), "retain")
         self.assertEqual(recommend([94]*5, [102]*5, same), "retain")
+
+    def test_missing_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            profile = data / "required.gcda"
+            with patch.object(build, "DATA", data), patch.object(build, "output", return_value=str(profile)):
+                with self.assertRaisesRegex(RuntimeError, "Missing"):
+                    build.profile_manifest()
+                profile.write_bytes(b"fixture")
+                self.assertEqual(build.profile_manifest(), {profile})
+                (data / "stale.gcda").write_bytes(b"invalid")
+                with self.assertRaisesRegex(RuntimeError, "unexpected"):
+                    build.profile_manifest()
 
     def test_correctness(self):
         with self.assertRaisesRegex(RuntimeError, "checks"):
