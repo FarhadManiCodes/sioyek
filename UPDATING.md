@@ -115,3 +115,10 @@ ldd ~/.local/share/sioyek/sioyek | grep -i speech   # expect nothing (TTS off)
 - `upstream/nice_highlights` is the next-major work-in-progress (RHI backend,
   controller refactor, high-quality TTS). Pre-release; pull only after it merges
   into `development`.
+
+## Optional profile-guided build
+
+After a normal update, commit the source on `personal` and follow
+[scripts/pgo/README.md](scripts/pgo/README.md) to evaluate a fresh GCC profile.
+Only run `python3 scripts/pgo/run.py install` after reviewing the comparison and
+approving the candidate. A normal rebuild replaces any installed PGO build.

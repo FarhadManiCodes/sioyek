@@ -400,3 +400,7 @@ tags
 
 # Custom local build (CMake)
 /build-cmake/
+
+/scripts/pgo/books.json
+/scripts/pgo/__pycache__/
+/.pgo/

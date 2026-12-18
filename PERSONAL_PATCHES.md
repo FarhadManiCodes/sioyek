@@ -148,3 +148,12 @@ branch wherever the factory lands.
 
 See `AGENTS.md` for the full build rationale and `UPDATING.md` for the rebuild
 runbook.
+
+## Optional PGO workflow
+
+Keep the Linux `SIOYEK_MUPDF_DIR` cache path defaulting to the bundled release
+directory. The opt-in `SIOYEK_PGO_DRIVER` adds Qt Test and the workload source
+only for instrumented and comparison builds. Preserve the two PgoDriver friend
+declarations when merging renderer changes. Recheck exact texture matching,
+search completion and the selector model against the current application.
+See [the workflow](scripts/pgo/README.md) for validation and rollback.

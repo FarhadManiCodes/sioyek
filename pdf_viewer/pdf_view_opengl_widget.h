@@ -95,6 +95,7 @@ struct OpenGLSharedResources {
 
 
 class PdfViewOpenGLWidget : public QOpenGLWidget, protected QOpenGLExtraFunctions {
+    friend class PgoDriver;
 //class PdfViewOpenGLWidget : public QOpenGLWidget, protected QOpenGLFunctions_3_1 {
 public:
 

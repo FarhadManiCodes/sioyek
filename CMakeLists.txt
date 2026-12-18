@@ -222,11 +222,18 @@ if(APPLE)
   )
 else()
   if(UNIX)
+    set(SIOYEK_MUPDF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mupdf/build/release" CACHE PATH "Bundled MuPDF archive directory")
+    option(SIOYEK_PGO_DRIVER "Include the local Wayland workload driver" OFF)
+    if(SIOYEK_PGO_DRIVER)
+      find_package(Qt6 REQUIRED COMPONENTS Test)
+      target_sources(sioyek PRIVATE scripts/pgo/driver.cpp)
+      target_link_libraries(sioyek PRIVATE Qt6::Test)
+    endif()
     # The CMake build links the vendored mupdf produced by build_linux.sh.
     # libmupdf.a is outside the default linker paths and depends on both the
     # third-party and the threading archives.
     target_link_directories(sioyek PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/mupdf/build/release
+        "${SIOYEK_MUPDF_DIR}"
     )
     target_link_libraries(sioyek PRIVATE
         mupdf-third

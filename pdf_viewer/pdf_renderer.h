@@ -58,6 +58,7 @@ struct RenderResponse {
 bool operator==(const RenderRequest& lhs, const RenderRequest& rhs);
 
 class PdfRenderer : public QObject {
+    friend class PgoDriver;
     Q_OBJECT
         // A pointer to the mupdf context to clone.
         // Since the context should only be used from the thread that initialized it,
